@@ -9,6 +9,13 @@ from airrisk.data import _clean, load_dataset
 from airrisk.model import MAX_HORIZON, get_forecaster
 from app import app as flask_app
 
+# Expected values come straight from the CSV so the tests survive data refreshes.
+RAW = pd.read_csv("miami5yrs.csv", dtype=str)
+RAW_DATES = pd.to_datetime(RAW["Date"], format="%m/%d/%Y")
+N_ROWS = len(RAW)
+FIRST, LAST = RAW_DATES.min(), RAW_DATES.max()
+MAX_AQI = int(RAW["Overall AQI Value"].astype(int).max())
+
 
 @pytest.fixture(scope="session")
 def client():
@@ -20,9 +27,10 @@ def client():
 
 def test_dates_are_parsed_month_first_without_dropping_rows():
     df = load_dataset()
-    assert len(df) == 1733  # every row in the CSV survives cleaning
-    assert df["date"].min() == pd.Timestamp("2021-01-01")
-    assert df["date"].max() == pd.Timestamp("2025-09-30")
+    assert len(df) == N_ROWS  # every row in the CSV survives cleaning
+    assert RAW_DATES.notna().all()
+    assert df["date"].min() == FIRST == pd.Timestamp("2021-01-01")
+    assert df["date"].max() == LAST
     assert df["date"].is_monotonic_increasing
     assert not df["date"].duplicated().any()
 
@@ -73,7 +81,7 @@ def test_forecaster_beats_persistence_and_intervals_are_ordered():
     assert 0.5 < ev["interval_coverage"] <= 1
     items = f.forecast(MAX_HORIZON)
     assert len(items) == MAX_HORIZON
-    assert items[0]["date"] == "2025-10-01"
+    assert items[0]["date"] == (LAST + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     for it in items:
         assert 0 <= it["lower"] <= it["aqi"] <= it["upper"]
 
@@ -120,30 +128,34 @@ def test_forecast_validation(client, qs):
 
 def test_summary(client):
     body = client.get("/api/summary").get_json()
-    assert body["latest"]["date"] == "2025-09-30"
-    assert sum(body["category_counts"].values()) == 1733
-    assert body["record"]["aqi"] == 305
+    assert body["latest"]["date"] == LAST.strftime("%Y-%m-%d")
+    assert sum(body["category_counts"].values()) == N_ROWS
+    assert body["record"]["aqi"] == MAX_AQI
 
 
 def test_meta(client):
     body = client.get("/api/meta").get_json()
-    assert body["data_range"] == {"start": "2021-01-01", "end": "2025-09-30", "days": 1733, "missing_days": 1}
-    assert body["years"] == [2021, 2022, 2023, 2024, 2025]
+    expected_days = (LAST - FIRST).days + 1
+    assert body["data_range"] == {
+        "start": FIRST.strftime("%Y-%m-%d"), "end": LAST.strftime("%Y-%m-%d"),
+        "days": N_ROWS, "missing_days": expected_days - N_ROWS,
+    }
+    assert body["years"] == list(range(FIRST.year, LAST.year + 1))
 
 
 def test_history_pagination_and_sorting(client):
     body = client.get("/api/history?page=2&page_size=10&sort=aqi&order=desc").get_json()
-    assert body["total"] == 1733 and body["total_pages"] == 174 and body["page"] == 2
+    assert body["total"] == N_ROWS and body["total_pages"] == -(-N_ROWS // 10) and body["page"] == 2
     values = [r["aqi"] for r in body["items"]]
     assert values == sorted(values, reverse=True)
     first_page = client.get("/api/history?page_size=10&sort=aqi&order=desc").get_json()
-    assert first_page["items"][0]["aqi"] == 305
+    assert first_page["items"][0]["aqi"] == MAX_AQI
 
 
 def test_history_page_beyond_end_is_clamped(client):
     body = client.get("/api/history?page=99999&page_size=100").get_json()
-    assert body["page"] == body["total_pages"] == 18
-    assert len(body["items"]) == 33
+    assert body["page"] == body["total_pages"] == -(-N_ROWS // 100)
+    assert len(body["items"]) == N_ROWS - 100 * (body["page"] - 1)
 
 
 def test_history_filters(client):
@@ -172,7 +184,7 @@ def test_history_validation(client, qs):
 
 
 def test_series_and_insights(client):
-    s = client.get("/api/series?start=2025-09-01").get_json()
+    s = client.get("/api/series?start=2025-09-01&end=2025-09-30").get_json()
     assert len(s["dates"]) == len(s["aqi"]) == len(s["pm25"]) == 30
     ins = client.get("/api/insights?year=2024").get_json()
     assert len(ins["monthly"]) == 12 and len(ins["weekday"]) == 7
