@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Something went wrong' if server_error else 'Page not found' }} · Air Predictor in Miami</title>
+    <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
+    <script src="{{ asset('js/theme.js') }}"></script>
+</head>
+<body>
+<main class="container notfound">
+    <img src="{{ asset('img/empty.svg') }}" alt="" width="220" height="160">
+    <h1>{{ 'Something went wrong' if server_error else 'This page drifted away' }}</h1>
+    <p class="muted">{{ "We couldn't complete that request. Please try again in a moment." if server_error else "The page you're looking for doesn't exist." }}</p>
+    <a class="btn btn--primary" href="/">Back to the dashboard</a>
+</main>
+</body>
+</html>

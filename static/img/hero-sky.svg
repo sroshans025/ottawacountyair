@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" role="img" aria-labelledby="t">
+  <title id="t">A monitoring station on open prairie under a layered evening sky</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a3c"/>
+      <stop offset=".45" stop-color="#3b2d5f"/>
+      <stop offset=".78" stop-color="#c8566f"/>
+      <stop offset="1" stop-color="#f3a27a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe7c2"/>
+      <stop offset=".6" stop-color="#ffc08a"/>
+      <stop offset="1" stop-color="#ff9a7a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd2b0" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffd2b0" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3b6b"/><stop offset="1" stop-color="#3a2a55"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d2550"/><stop offset="1" stop-color="#1d1a3b"/>
+    </linearGradient>
+    <linearGradient id="hill3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171633"/><stop offset="1" stop-color="#0e0f24"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3cc8f2"/><stop offset="1" stop-color="#1b5d9a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="560" height="380" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#fff">
+    <circle cx="48" cy="34" r="1.1" opacity=".7"/><circle cx="120" cy="62" r=".8" opacity=".5"/>
+    <circle cx="210" cy="28" r="1" opacity=".6"/><circle cx="300" cy="50" r=".7" opacity=".45"/>
+    <circle cx="390" cy="22" r="1.2" opacity=".7"/><circle cx="470" cy="58" r=".8" opacity=".5"/>
+    <circle cx="530" cy="30" r="1" opacity=".6"/><circle cx="160" cy="96" r=".7" opacity=".35"/>
+  </g>
+
+  <!-- sun & atmospheric layers -->
+  <circle cx="392" cy="262" r="86" fill="url(#sun)"/>
+  <circle cx="392" cy="262" r="34" fill="#ffe2bd"/>
+  <g fill="none" stroke="#ffe0c8" stroke-linecap="round" opacity=".55">
+    <path d="M20 176c70-14 140-14 210 0s140 14 210 0 90-10 110-6" stroke-width="1.4"/>
+    <path d="M-10 206c80-12 160-12 240 0s160 12 240 0 70-8 100-4" stroke-width="1.1" opacity=".7"/>
+    <path d="M30 146c60-10 120-10 180 0s120 10 180 0" stroke-width="1" opacity=".5"/>
+  </g>
+
+  <!-- particulate matter -->
+  <g fill="#ffe9d6">
+    <circle cx="86" cy="150" r="2.4" opacity=".55"/><circle cx="104" cy="168" r="1.6" opacity=".45"/>
+    <circle cx="140" cy="138" r="1.2" opacity=".5"/><circle cx="182" cy="186" r="2" opacity=".4"/>
+    <circle cx="236" cy="158" r="1.4" opacity=".55"/><circle cx="268" cy="196" r="2.6" opacity=".35"/>
+    <circle cx="318" cy="170" r="1.3" opacity=".5"/><circle cx="350" cy="140" r="1.8" opacity=".45"/>
+    <circle cx="452" cy="176" r="1.5" opacity=".5"/><circle cx="498" cy="150" r="2.2" opacity=".4"/>
+    <circle cx="520" cy="196" r="1.2" opacity=".5"/><circle cx="60" cy="200" r="1.5" opacity=".4"/>
+  </g>
+
+  <rect y="200" width="560" height="110" fill="url(#haze)"/>
+
+  <!-- rolling prairie -->
+  <path d="M0 262c60-22 120-30 190-20s120 22 190 6 130-26 180-14v146H0z" fill="url(#hill1)"/>
+  <path d="M0 292c80-18 150-18 230-4s150 18 220 2 90-14 110-10v100H0z" fill="url(#hill2)"/>
+  <path d="M0 322c90-12 180-10 270 0s170 8 290-6v64H0z" fill="url(#hill3)"/>
+
+  <!-- grass tufts -->
+  <g stroke="#2a2752" stroke-width="1.4" stroke-linecap="round">
+    <path d="M40 330l-3-10M44 330l1-12M48 330l4-9"/>
+    <path d="M500 322l-3-9M504 322l1-11M508 322l4-8"/>
+    <path d="M300 326l-2-8M303 326l1-10M306 326l3-7"/>
+  </g>
+
+  <!-- monitoring station -->
+  <g transform="translate(150 196)">
+    <path d="M30 0v124" stroke="#c9cbe0" stroke-width="3"/>
+    <path d="M14 124h32" stroke="#c9cbe0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M30 116l-14 8M30 116l14 8" stroke="#9fa2c2" stroke-width="2"/>
+    <!-- solar panel -->
+    <path d="M30 16l26-12 6 14-26 12z" fill="url(#panel)" stroke="#d8f3ff" stroke-width="1"/>
+    <path d="M43 10l6 14M36 13l6 14" stroke="#d8f3ff" stroke-width=".7" opacity=".7"/>
+    <!-- sensor housing -->
+    <rect x="12" y="40" width="36" height="40" rx="5" fill="#eef0fa"/>
+    <rect x="12" y="40" width="36" height="8" rx="4" fill="#d5d8ea"/>
+    <g fill="#9aa0bf"><rect x="17" y="54" width="26" height="2.5" rx="1.2"/><rect x="17" y="60" width="26" height="2.5" rx="1.2"/><rect x="17" y="66" width="26" height="2.5" rx="1.2"/></g>
+    <circle cx="40" cy="74" r="2.6" fill="#2fb67c"/>
+    <!-- intake & anemometer -->
+    <path d="M30 40V26" stroke="#c9cbe0" stroke-width="2"/>
+    <rect x="24" y="20" width="12" height="7" rx="2" fill="#eef0fa"/>
+    <path d="M30 0h-12M30 0h12" stroke="#c9cbe0" stroke-width="1.6"/>
+    <circle cx="17" cy="0" r="3" fill="#eef0fa"/><circle cx="43" cy="0" r="3" fill="#eef0fa"/>
+  </g>
+
+  <!-- signal arcs -->
+  <g fill="none" stroke="#3cc8f2" stroke-linecap="round" opacity=".85">
+    <path d="M206 196a14 14 0 0 1 0 22" stroke-width="2"/>
+    <path d="M214 188a26 26 0 0 1 0 38" stroke-width="1.8" opacity=".7"/>
+    <path d="M222 180a38 38 0 0 1 0 54" stroke-width="1.6" opacity=".45"/>
+  </g>
+
+  <!-- readout card -->
+  <g transform="translate(250 92)">
+    <rect width="132" height="66" rx="12" fill="#0e1026" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".16"/>
+    <rect x="14" y="14" width="44" height="6" rx="3" fill="#9aa0bf" opacity=".7"/>
+    <g>
+      <rect x="14" y="44" width="10" height="10" rx="2" fill="#2fb67c"/>
+      <rect x="28" y="38" width="10" height="16" rx="2" fill="#2fb67c"/>
+      <rect x="42" y="32" width="10" height="22" rx="2" fill="#e0b62b"/>
+      <rect x="56" y="40" width="10" height="14" rx="2" fill="#2fb67c"/>
+      <rect x="70" y="28" width="10" height="26" rx="2" fill="#e0b62b"/>
+      <rect x="84" y="22" width="10" height="32" rx="2" fill="#f08a32"/>
+      <rect x="98" y="34" width="10" height="20" rx="2" fill="#e0b62b" opacity=".55"/>
+      <rect x="112" y="38" width="8" height="16" rx="2" fill="#e0b62b" opacity=".35"/>
+    </g>
+  </g>
+</svg>
