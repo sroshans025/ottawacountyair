@@ -2,7 +2,7 @@
 
 Daily air quality readings and forecasts for **Miami, Quapaw and Ottawa County, Oklahoma**. It turns every daily US EPA monitor reading since 2021 into a 14-day outlook with uncertainty ranges, a searchable history, seasonal insights and plain-language health guidance.
 
-**Live:** https://airriskprediction.vercel.app
+**Live:** https://ottawacountyair.vercel.app
 
 ![Ottawa County Air](static/img/og-image.png)
 
@@ -77,8 +77,8 @@ All endpoints are `GET`. Errors use the shape `{"error": {"code", "message"}}` a
 ## Run locally
 
 ```bash
-git clone https://github.com/sroshans025/airriskprediction.git
-cd airriskprediction
+git clone https://github.com/sroshans025/ottawacountyair.git
+cd ottawacountyair
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
