@@ -358,7 +358,7 @@ def export_history():
     for row in rows:
         row["category"] = cats.get(row["category"]).label
     cols = ["date", "aqi", "category", "pollutant", "ozone", "pm10", "pm25", "site_id", "site_name", "source"]
-    return _csv_response(rows, cols, "miami-aqi-history.csv")
+    return _csv_response(rows, cols, "ottawa-county-aqi-history.csv")
 
 
 @bp.get("/export/forecast.csv")
@@ -367,4 +367,4 @@ def export_forecast():
     items = _forecast_items(days)
     for item in items:
         item["category"] = item.pop("category_label")
-    return _csv_response(items, ["date", "horizon", "aqi", "lower", "upper", "category"], "miami-aqi-forecast.csv")
+    return _csv_response(items, ["date", "horizon", "aqi", "lower", "upper", "category"], "ottawa-county-aqi-forecast.csv")

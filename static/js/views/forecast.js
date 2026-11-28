@@ -1,5 +1,5 @@
 import { exportUrl, getJSON } from "../api.js";
-import { alpha, chart, dateAxis, tooltipDateTitle, valueAxis } from "../charts.js";
+import { chart, dateAxis, tooltipDateTitle, valueAxis } from "../charts.js";
 import { advice, category, chip, fmtDate, fmtDow, fmtShort, html, num, raw } from "../format.js";
 import { getSettings, onSettingsChange } from "../store.js";
 import { $, errorBlock, segmented } from "../ui.js";
@@ -27,13 +27,12 @@ export async function show() {
 async function loadForecast() {
     $("#fcExport").href = exportUrl("forecast.csv", { days: horizon });
     const tbody = $("#forecastTable tbody");
-    tbody.innerHTML = Array.from({ length: Math.min(horizon, 7) }, () =>
-        `<tr class="skeleton-row">${"<td><span></span></td>".repeat(6)}</tr>`).join("");
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="6">Loading forecast…</td></tr>';
     try {
         const fc = await getJSON("forecast", { days: horizon, history: 60 });
         lastForecast = fc;
         $("#fcSubtitle").textContent =
-            `Issued from the last observation on ${fmtDate(fc.issued_from)}. Shaded band shows the ${Math.round(fc.interval_level * 100)}% likely range.`;
+            `Starting from the last reading on ${fmtDate(fc.issued_from)}. The shaded band is the likely range, built to contain ${Math.round(fc.interval_level * 100)}% of outcomes.`;
         renderChart(fc);
         renderTable(fc);
     } catch (err) {
@@ -53,13 +52,13 @@ function renderChart(fc) {
             labels: dates,
             datasets: [
                 { label: "high", data: [...pad, last, ...items.map((i) => i.upper)], pointRadius: 0, borderWidth: 0, fill: false },
-                { label: "low", data: [...pad, last, ...items.map((i) => i.lower)], pointRadius: 0, borderWidth: 0, fill: "-1", backgroundColor: alpha(p.cyan, 0.16) },
-                { label: "Observed", data: [...hAqi, ...items.map(() => null)], borderColor: p.muted, borderWidth: 2, pointRadius: 0, tension: 0.3 },
+                { label: "low", data: [...pad, last, ...items.map((i) => i.lower)], pointRadius: 0, borderWidth: 0, fill: "-1", backgroundColor: p.band },
+                { label: "Observed", data: [...hAqi, ...items.map(() => null)], borderColor: p.obs, borderWidth: 1.6, pointRadius: 0, tension: 0 },
                 {
-                    label: "Forecast", data: [...pad, last, ...items.map((i) => i.aqi)], borderColor: p.cyan, borderWidth: 2.5, borderDash: [6, 5],
-                    tension: 0.3, pointRadius: dates.map((_, i) => (i >= hDates.length ? 4 : 0)), pointBackgroundColor: p.surface,
-                    pointBorderColor: items.length ? [...pad.map(() => p.cyan), p.cyan, ...items.map((i) => category(i.category).color)] : p.cyan,
-                    pointBorderWidth: 2.5,
+                    label: "Forecast", data: [...pad, last, ...items.map((i) => i.aqi)], borderColor: p.fc, borderWidth: 2, borderDash: [5, 4],
+                    tension: 0, pointRadius: dates.map((_, i) => (i >= hDates.length ? 4 : 0)),
+                    pointBackgroundColor: [...pad.map(() => p.fc), p.fc, ...items.map((i) => category(i.category).color)],
+                    pointBorderWidth: 0,
                 },
             ],
         },
@@ -90,13 +89,13 @@ function renderChart(fc) {
 function renderTable(fc) {
     const sensitive = getSettings().sensitive;
     const threshold = getSettings().threshold;
-    $("#fcTableNote").textContent = sensitive ? "Guidance for sensitive groups" : "General guidance";
+    $("#fcTableNote").textContent = sensitive ? "Advice shown for sensitive groups" : "General advice";
     $("#forecastTable tbody").innerHTML = fc.forecast.items.map((it) => {
         const cat = category(it.category);
         return html`<tr>
             <td class="strong">${fmtDow(it.date)}, ${fmtShort(it.date)}</td>
             <td class="num muted">+${it.horizon}</td>
-            <td class="num strong">${Math.round(it.aqi)}${it.aqi >= threshold ? raw(' <span class="chip" data-cat="usg" title="At or above your alert level">alert</span>') : ""}</td>
+            <td class="num strong">${Math.round(it.aqi)}${it.aqi >= threshold ? raw(' <span class="up" title="At or above your warning level">●</span>') : ""}</td>
             <td class="muted">${Math.round(it.lower)} – ${Math.round(it.upper)}</td>
             <td>${raw(chip(cat.key))}</td>
             <td class="wrap hide-sm">${advice(cat, sensitive)}</td>
@@ -108,14 +107,14 @@ async function loadModel() {
     try {
         const m = await getJSON("model");
         const e = m.evaluation;
-        $("#evalWindow").textContent = `Tested on ${fmtShort(e.holdout_start)} – ${fmtDate(e.holdout_end)}`;
+        $("#evalWindow").textContent = `Tested on ${fmtDate(e.holdout_start)} to ${fmtDate(e.holdout_end)}`;
         const rows = [
             { label: "This model", value: e.model.mae, accent: true },
-            { label: "Same as yesterday", value: e.baselines.persistence.mae },
-            { label: "Last-7-day average", value: e.baselines.weekly_mean.mae },
+            { label: "“Same as yesterday”", value: e.baselines.persistence.mae },
+            { label: "“Average of last week”", value: e.baselines.weekly_mean.mae },
         ];
         const max = Math.max(...rows.map((r) => r.value));
-        $("#evalBars").innerHTML = `<p class="muted small">Average next-day error in AQI points (lower is better)</p>` + rows.map((r) => html`
+        $("#evalBars").innerHTML = `<p class="small">Average miss on the next day, in AQI points. Shorter is better.</p>` + rows.map((r) => html`
             <div class="bar__row">
                 <span>${r.label}</span>
                 <div class="bar__track"><div class="bar__fill${r.accent ? " bar__fill--accent" : ""}" data-w="${(100 * r.value) / max}"></div></div>
@@ -123,8 +122,8 @@ async function loadModel() {
             </div>`).join("");
         const imp = e.improvement_vs_persistence_pct;
         $("#evalFacts").innerHTML = html`
-            <div><dt>vs. “same as yesterday”</dt><dd>${imp > 0 ? "−" : "+"}${num(Math.abs(imp), 1)}% error</dd></div>
-            <div><dt>Range hit rate</dt><dd>${num(e.interval_coverage * 100, 0)}% <span class="muted small">(target ${num(e.interval_level * 100, 0)}%)</span></dd></div>
+            <div><dt>Better than “same as yesterday”</dt><dd>${num(imp, 1)}%</dd></div>
+            <div><dt>Days inside the likely range</dt><dd>${num(e.interval_coverage * 100, 0)}%</dd></div>
             <div><dt>Days tested</dt><dd>${e.holdout_days}</dd></div>`;
 
         const maxImp = Math.max(...m.feature_importance.map((f) => f.importance));
@@ -139,7 +138,7 @@ async function loadModel() {
         const labels = e.horizon_mae.map((_, i) => `Day ${i + 1}`);
         chart("horizonChart", (p) => ({
             type: "bar",
-            data: { labels, datasets: [{ data: e.horizon_mae, backgroundColor: alpha(p.cyan, 0.55), hoverBackgroundColor: p.cyan, borderRadius: 6, maxBarThickness: 26 }] },
+            data: { labels, datasets: [{ data: e.horizon_mae, backgroundColor: p.ink, hoverBackgroundColor: p.fc, borderRadius: 0, maxBarThickness: 22 }] },
             options: {
                 scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 8 } }, y: valueAxis(p) },
                 plugins: { tooltip: { callbacks: { label: (ctx) => ` Average error ${ctx.raw.toFixed(1)} AQI` } } },

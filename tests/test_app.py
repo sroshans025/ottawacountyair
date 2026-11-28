@@ -96,7 +96,7 @@ def test_forecast_is_deterministic():
 def test_home_and_security_headers(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert b"Air Predictor" in r.data
+    assert b"Ottawa County Air" in r.data
     assert "default-src 'self'" in r.headers["Content-Security-Policy"]
     assert r.headers["X-Content-Type-Options"] == "nosniff"
     assert r.headers["X-Frame-Options"] == "DENY"
@@ -104,7 +104,7 @@ def test_home_and_security_headers(client):
 
 def test_static_assets_resolve(client):
     html = client.get("/").get_data(as_text=True)
-    for path in ("/static/style.css", "/static/js/main.js", "/static/vendor/chart.umd.min.js", "/static/img/hero-sky.svg"):
+    for path in ("/static/style.css", "/static/js/main.js", "/static/vendor/chart.umd.min.js", "/static/img/locator.svg"):
         assert path in html or path.endswith(".svg")
         assert client.get(path).status_code == 200
 
@@ -221,4 +221,4 @@ def test_unknown_routes(client):
     r = client.get("/api/does-not-exist")
     assert r.status_code == 404 and r.get_json()["error"]["code"] == "not_found"
     r = client.get("/nope")
-    assert r.status_code == 404 and b"drifted away" in r.data
+    assert r.status_code == 404 and b"no page at this address" in r.data

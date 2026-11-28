@@ -62,6 +62,7 @@ export const fmtDate = (iso) => fmt({ month: "short", day: "numeric", year: "num
 export const fmtDateLong = (iso) => fmt({ weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(parseDate(iso));
 export const fmtShort = (iso) => fmt({ month: "short", day: "numeric" }).format(parseDate(iso));
 export const fmtDow = (iso) => fmt({ weekday: "short" }).format(parseDate(iso));
+export const fmtWeekday = (iso) => fmt({ weekday: "long" }).format(parseDate(iso));
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

@@ -5,7 +5,7 @@ import { CATEGORIES, category, chip, fmtDate, fmtDow, html, isoDate, num, parseD
 import { $, $$, debounce, errorBlock, multiSelect, stateHTML, toast } from "../ui.js";
 
 const DEFAULT = { q: "", preset: "365d", start: "", end: "", category: [], pollutant: "", sort: "date", order: "desc", page: 1, page_size: 25 };
-const SERIES_COLORS = { pm25: "#3cc8f2", ozone: "#a78bfa", pm10: "#f5a524" };
+const SERIES_COLORS = { pm25: "#1d4e89", ozone: "#2e8b57", pm10: "#b5651d" };
 
 let meta = null;
 let state = { ...DEFAULT };
@@ -95,7 +95,7 @@ function setup() {
         state = { ...DEFAULT, category: [], ...presetRange(DEFAULT.preset) };
         syncForm();
         refresh();
-        toast("Filters reset", "info", { timeout: 2000 });
+        toast("Filters cleared", "info", { timeout: 2000 });
     });
     $("#historyFilters").addEventListener("submit", (e) => e.preventDefault());
 
@@ -168,7 +168,7 @@ async function loadTable() {
     const req = ++tableReq;
     const tbody = $("#historyTable tbody");
     const stateEl = $("#hiState");
-    tbody.innerHTML = Array.from({ length: 8 }, () => `<tr class="skeleton-row">${"<td><span></span></td>".repeat(8)}</tr>`).join("");
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="8">Loading readings…</td></tr>';
     $$("#historyTable .sort").forEach((b) => b.setAttribute("aria-sort", b.dataset.sort === state.sort ? (state.order === "asc" ? "ascending" : "descending") : "none"));
     try {
         const res = await getJSON("history", { ...filters(), sort: state.sort, order: state.order, page: state.page, page_size: state.page_size });
@@ -178,7 +178,7 @@ async function loadTable() {
         renderStats(res.stats);
         if (!res.total) {
             tbody.innerHTML = "";
-            stateEl.innerHTML = stateHTML("empty", { title: "No days match these filters", message: "Try widening the period, clearing the category filter or changing your search." });
+            stateEl.innerHTML = stateHTML({ title: "No days match these filters", message: "Try a longer period, fewer categories or a different search." });
             stateEl.hidden = false;
         } else {
             stateEl.hidden = true;
@@ -214,12 +214,12 @@ async function loadTable() {
 
 function renderStats(s) {
     const cells = [
-        ["Days matched", num(s.count)],
-        ["Average AQI", num(s.mean, 1)],
-        ["Highest AQI", s.max == null ? "—" : num(s.max)],
+        ["Days", num(s.count)],
+        ["Average AQI", num(s.mean, 0)],
+        ["Highest", s.max == null ? "—" : num(s.max)],
         ["Days above 100", num(s.unhealthy_sensitive_days)],
     ];
-    $("#hiStats").innerHTML = cells.map(([l, v]) => html`<div class="stat"><div class="stat__label">${l}</div><div class="stat__value">${v}</div></div>`).join("");
+    $("#hiStats").innerHTML = cells.map(([l, v]) => html`<div class="figure"><div class="figure__label">${l}</div><div class="figure__value">${v}</div></div>`).join("");
 }
 
 async function loadSeries(key) {
@@ -245,8 +245,8 @@ function renderChart() {
             labels: d.dates,
             datasets: [
                 {
-                    label: "Overall AQI", data: d.aqi, borderColor: p.accent, borderWidth: dense ? 1.4 : 2, tension: 0.25,
-                    pointRadius: dense ? 0 : 2.5, pointHoverRadius: 5,
+                    label: "Overall AQI", data: d.aqi, borderColor: p.obs, borderWidth: dense ? 1.1 : 1.6, tension: 0,
+                    pointRadius: dense ? 0 : 3, pointHoverRadius: 5,
                     pointBackgroundColor: d.aqi.map((v) => category(v).color), pointBorderWidth: 0,
                 },
                 ...extra.map((k) => ({

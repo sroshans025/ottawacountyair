@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 397 181" width="397" height="181" role="img" aria-labelledby="t">
+  <title id="t">Locator map: Ottawa County in the northeast corner of Oklahoma</title>
+  <rect width="397" height="181" fill="#efeadf"/>
+  <path d="M34.0 34.0 L279.6 34.0 L279.6 52.0 L285.2 91.6 L283.7 155.0 L262.6 145.6 L245.0 147.0 L227.4 149.9 L212.8 143.8 L204.0 147.4 L192.3 145.6 L182.0 146.3 L174.7 137.7 L163.0 136.6 L145.4 134.8 L133.6 128.3 L121.9 121.8 L121.9 52.0 L34.0 52.0 Z" fill="#e2d9c6" stroke="#3d3a34" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M268.5 34.0 L279.6 34.0 L279.6 45.9 L268.5 45.9 Z" fill="#1d4e89" stroke="#1d4e89" stroke-width="1"/>
+  <g font-family="Georgia, serif" fill="#3d3a34">
+    <text x="154" y="111" font-size="13" letter-spacing="3" text-anchor="middle">OKLAHOMA</text>
+    <text x="195" y="24" font-size="10" letter-spacing="2" fill="#6b665c" text-anchor="middle">KANSAS</text>
+    <text x="289" y="70" font-size="10" letter-spacing="2" fill="#6b665c" transform="rotate(90 289 70)">MISSOURI</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="10" fill="#1b1a17">
+    <circle cx="194.6" cy="89.1" r="2.6"/>
+    <text x="200.6" y="93.1">Oklahoma City</text>
+    <circle cx="239.5" cy="64.6" r="2.6"/>
+    <text x="233.5" y="68.6" text-anchor="end">Tulsa</text>
+    <path d="M274.0 39.9 L300.0 69.9" stroke="#1b1a17" stroke-width=".8"/>
+    <text x="302.0" y="79.9" font-weight="700">Ottawa Co.</text>
+    <text x="302.0" y="91.9">Miami, Quapaw</text>
+  </g>
+</svg>

@@ -1,220 +1,162 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Air Predictor in Miami · Daily AQI forecast &amp; history</title>
-    <meta name="description" content="Daily Air Quality Index history and a 14-day forecast with uncertainty bands for Miami, Oklahoma, built on five years of EPA monitor data.">
-    <meta name="theme-color" content="#0b0d17">
-    <meta property="og:title" content="Air Predictor in Miami">
-    <meta property="og:description" content="Daily AQI history, seasonal insights and a 14-day forecast with uncertainty bands.">
+    <title>Ottawa County Air · Daily air quality forecast for Miami, Okla.</title>
+    <meta name="description" content="Daily Air Quality Index readings since 2021 and a 14-day forecast for Miami and Ottawa County, Oklahoma, based on US EPA monitor data.">
+    <meta name="theme-color" content="#f6f3ec">
+    <meta property="og:title" content="Ottawa County Air">
+    <meta property="og:description" content="Daily air quality readings and a 14-day forecast for Miami and Ottawa County, Oklahoma.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="{{ url_for('static', filename='img/og-image.png', _external=True) }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
-    <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/source-serif-4-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/public-sans-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('style.css') }}">
     <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="topbar">
-    <div class="topbar__inner container">
-        <a class="brand" href="#/overview" aria-label="Air Predictor in Miami, home">
-            <img src="{{ asset('img/favicon.svg') }}" alt="" width="34" height="34">
-            <span class="brand__text">Air Predictor <span>in Miami</span></span>
-        </a>
-        <nav class="tabs" aria-label="Main">
-            <a class="tab" href="#/overview" data-route="overview">Overview</a>
-            <a class="tab" href="#/forecast" data-route="forecast">Forecast</a>
-            <a class="tab" href="#/history" data-route="history">History</a>
-            <a class="tab" href="#/insights" data-route="insights">Insights</a>
-            <a class="tab" href="#/about" data-route="about">About</a>
-        </nav>
-        <div class="topbar__actions">
-            <span class="status-pill" id="dataStatus" title="Most recent observation in the dataset">
-                <span class="dot"></span><span class="status-pill__text">Loading data…</span>
-            </span>
-            <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle colour theme">
-                <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-            </button>
-            <button class="icon-btn" id="openSettings" type="button" aria-label="Open settings" aria-haspopup="dialog">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
-            </button>
+<header class="masthead">
+    <div class="container">
+        <div class="masthead__top">
+            <span class="masthead__meta" id="dataStatus">Loading data…</span>
+            <div class="masthead__tools">
+                <button class="textbtn" id="themeToggle" type="button" aria-label="Toggle dark mode">
+                    <span class="only-light">Dark mode</span><span class="only-dark">Light mode</span>
+                </button>
+                <button class="textbtn" id="openSettings" type="button" aria-haspopup="dialog">Preferences</button>
+            </div>
         </div>
+        <a class="masthead__name" href="#/overview">Ottawa County Air</a>
+        <p class="masthead__tagline">Daily air quality and forecast for Miami, Quapaw and Ottawa County, Oklahoma</p>
+        <nav class="nav" aria-label="Main">
+            <a href="#/overview" data-route="overview">Today</a>
+            <a href="#/forecast" data-route="forecast">Forecast</a>
+            <a href="#/history" data-route="history">History</a>
+            <a href="#/insights" data-route="insights">Patterns</a>
+            <a href="#/about" data-route="about">About</a>
+        </nav>
     </div>
 </header>
 
 <main id="main" class="container" tabindex="-1">
 
-    <!-- ============================== OVERVIEW -->
-    <section class="view" id="view-overview" data-view="overview" aria-labelledby="ov-title">
-        <div class="hero">
-            <div class="hero__copy">
-                <p class="eyebrow" id="heroLocation">Miami, Oklahoma · Ottawa County monitors</p>
-                <h1 id="ov-title">Know the air before you step outside.</h1>
-                <p class="lead">Daily Air Quality Index readings from EPA monitors and a 14-day outlook, with honest uncertainty ranges and health guidance for each day.</p>
-                <div class="hero__cta">
-                    <a class="btn btn--primary" href="#/forecast">See the full forecast</a>
-                    <a class="btn btn--ghost" href="#/history">Explore every reading since 2021</a>
-                </div>
+    <!-- ============================== TODAY -->
+    <section class="view" id="view-overview" data-view="overview" aria-labelledby="ledeHeadline">
+        <div class="lede">
+            <div class="lede__main">
+                <p class="dateline" id="ledeDate">&nbsp;</p>
+                <h1 class="lede__headline" id="ledeHeadline"><span class="loading-line"></span><span class="loading-line short"></span></h1>
+                <p class="lede__dek" id="ledeDek"></p>
+                <div class="aqi-bar" id="ledeBar" aria-hidden="true"></div>
+                <p class="lede__advice" id="ledeAdvice"></p>
             </div>
-            <figure class="hero__art">
-                <img class="lazy-img" src="{{ asset('img/hero-sky.svg') }}" alt="Illustration of a monitoring station on open prairie under a layered sky" width="560" height="380" decoding="async" fetchpriority="high">
-            </figure>
+            <aside class="lede__side" aria-labelledby="weekTitle">
+                <h2 class="kicker" id="weekTitle">Next seven days</h2>
+                <table class="week" id="weekTable">
+                    <tbody><tr><td colspan="3" class="muted">Loading forecast…</td></tr></tbody>
+                </table>
+                <a class="more" href="#/forecast">Full 14-day forecast</a>
+            </aside>
         </div>
 
-        <div class="alert-banner" id="alertBanner" role="status" hidden></div>
+        <div class="note" id="alertBanner" role="status" hidden></div>
 
-        <div class="grid grid--overview">
-            <article class="card nextday" id="nextDayCard" aria-live="polite">
-                <header class="card__head">
-                    <h2 class="card__title">Next-day outlook</h2>
-                    <span class="muted small" id="nextDayDate"></span>
-                </header>
-                <div class="nextday__body">
-                    <div class="gauge" id="gauge">
-                        <svg viewBox="0 0 200 120" aria-hidden="true">
-                            <path class="gauge__track" d="M20 110 A80 80 0 0 1 180 110"/>
-                            <path class="gauge__value" id="gaugeArc" d="M20 110 A80 80 0 0 1 180 110"/>
-                        </svg>
-                        <div class="gauge__label">
-                            <span class="gauge__num skeleton-text" id="nextDayAqi">--</span>
-                            <span class="gauge__unit">AQI</span>
-                        </div>
-                    </div>
-                    <span class="chip chip--lg" id="nextDayCategory">—</span>
-                    <p class="muted small" id="nextDayRange"></p>
-                    <p class="nextday__advice" id="nextDayAdvice"></p>
-                </div>
-            </article>
-
-            <div class="kpis" id="kpis">
-                <div class="kpi skeleton"></div><div class="kpi skeleton"></div>
-                <div class="kpi skeleton"></div><div class="kpi skeleton"></div>
-            </div>
-
-            <article class="card card--chart span-2">
-                <header class="card__head">
-                    <div>
-                        <h2 class="card__title">Recent readings &amp; outlook</h2>
-                        <p class="muted small">Observed daily AQI with the forecast and its <span id="ovIntervalLabel">80%</span> range.</p>
-                    </div>
-                    <div class="segmented" role="group" aria-label="History window" id="ovWindow">
-                        <button type="button" data-value="30" aria-pressed="true">30d</button>
-                        <button type="button" data-value="90" aria-pressed="false">90d</button>
-                        <button type="button" data-value="180" aria-pressed="false">180d</button>
-                    </div>
-                </header>
-                <div class="legend">
-                    <span><i class="sw sw--obs"></i>Observed</span>
-                    <span><i class="sw sw--fc"></i>Forecast</span>
-                    <span><i class="sw sw--band"></i>Likely range</span>
-                </div>
-                <div class="chart-box chart-box--lg"><canvas id="overviewChart" aria-label="Line chart of recent AQI and forecast" role="img"></canvas></div>
-            </article>
-
-            <article class="card span-2">
-                <header class="card__head">
-                    <h2 class="card__title">7-day outlook</h2>
-                    <a class="link" href="#/forecast">Extend to 14 days →</a>
-                </header>
-                <div class="daystrip" id="dayStrip">
-                    <div class="day skeleton"></div><div class="day skeleton"></div><div class="day skeleton"></div>
-                    <div class="day skeleton"></div><div class="day skeleton"></div><div class="day skeleton"></div><div class="day skeleton"></div>
-                </div>
-            </article>
-
-            <article class="card span-2">
-                <header class="card__head">
-                    <h2 class="card__title">What the numbers mean</h2>
-                    <span class="muted small">US EPA AQI scale</span>
-                </header>
-                <div class="scale" id="aqiScale"></div>
-            </article>
+        <div class="figures" id="kpis" aria-label="Key figures">
+            <div class="figure"><span class="loading-line"></span></div><div class="figure"><span class="loading-line"></span></div>
+            <div class="figure"><span class="loading-line"></span></div><div class="figure"><span class="loading-line"></span></div>
         </div>
+
+        <section class="block">
+            <header class="block__head">
+                <div>
+                    <h2>Recent readings and forecast</h2>
+                    <p class="muted small">Daily overall AQI. Dashed line is the forecast; shading is the range it fell inside <span id="ovIntervalLabel">80%</span> of the time in testing.</p>
+                </div>
+                <div class="switch-text" role="group" aria-label="History window" id="ovWindow">
+                    <button type="button" data-value="30" aria-pressed="true">30 days</button>
+                    <button type="button" data-value="90" aria-pressed="false">90 days</button>
+                    <button type="button" data-value="180" aria-pressed="false">180 days</button>
+                </div>
+            </header>
+            <div class="chart-box chart-box--lg"><canvas id="overviewChart" aria-label="Line chart of recent AQI and forecast" role="img"></canvas></div>
+        </section>
+
+        <section class="block">
+            <header class="block__head"><h2>Reading the AQI</h2><span class="muted small">US EPA categories</span></header>
+            <table class="table scale-table" id="aqiScale"></table>
+        </section>
     </section>
 
     <!-- ============================== FORECAST -->
     <section class="view" id="view-forecast" data-view="forecast" aria-labelledby="fc-title" hidden>
-        <div class="page-head">
+        <header class="page-head">
             <div>
-                <p class="eyebrow">Forecast</p>
-                <h1 id="fc-title">Daily AQI outlook</h1>
-                <p class="muted" id="fcSubtitle">Recursive forecast issued from the latest observation.</p>
+                <h1 id="fc-title">Forecast</h1>
+                <p class="muted" id="fcSubtitle">Issued from the latest observation.</p>
             </div>
             <div class="page-head__actions">
-                <div class="segmented" role="group" aria-label="Forecast horizon" id="fcHorizon">
+                <div class="switch-text" role="group" aria-label="Forecast length" id="fcHorizon">
                     <button type="button" data-value="7" aria-pressed="true">7 days</button>
                     <button type="button" data-value="10" aria-pressed="false">10 days</button>
                     <button type="button" data-value="14" aria-pressed="false">14 days</button>
                 </div>
-                <a class="btn btn--ghost" id="fcExport" href="/api/export/forecast.csv?days=7" download>
-                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export CSV
-                </a>
+                <a class="btn" id="fcExport" href="/api/export/forecast.csv?days=7" download>Download CSV</a>
             </div>
-        </div>
+        </header>
 
-        <div class="grid grid--2">
-            <article class="card span-2">
-                <div class="chart-box chart-box--lg"><canvas id="forecastChart" role="img" aria-label="Forecast chart with uncertainty band"></canvas></div>
-            </article>
+        <section class="block">
+            <div class="chart-box chart-box--lg"><canvas id="forecastChart" role="img" aria-label="Forecast chart with likely range"></canvas></div>
+        </section>
 
-            <article class="card span-2">
-                <header class="card__head"><h2 class="card__title">Day by day</h2><span class="muted small" id="fcTableNote"></span></header>
-                <div class="table-wrap">
-                    <table class="table" id="forecastTable">
-                        <thead><tr><th>Date</th><th class="num">Day</th><th class="num">AQI</th><th>Likely range</th><th>Category</th><th class="hide-sm">Guidance</th></tr></thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </article>
+        <section class="block">
+            <header class="block__head"><h2>Day by day</h2><span class="muted small" id="fcTableNote"></span></header>
+            <div class="table-wrap">
+                <table class="table" id="forecastTable">
+                    <thead><tr><th>Date</th><th class="num">Days ahead</th><th class="num">AQI</th><th>Likely range</th><th>Category</th><th class="hide-sm">What it means</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
 
-            <article class="card">
-                <header class="card__head">
-                    <h2 class="card__title">How accurate is it?</h2>
-                    <span class="muted small" id="evalWindow"></span>
-                </header>
+        <div class="columns">
+            <section class="block">
+                <header class="block__head"><h2>How accurate is it?</h2><span class="muted small" id="evalWindow"></span></header>
                 <div id="evalBars" class="bars"></div>
                 <dl class="facts" id="evalFacts"></dl>
-            </article>
-
-            <article class="card">
-                <header class="card__head"><h2 class="card__title">Error by forecast day</h2><span class="muted small">Mean absolute error (AQI points)</span></header>
-                <div class="chart-box"><canvas id="horizonChart" role="img" aria-label="Forecast error by horizon"></canvas></div>
-            </article>
-
-            <article class="card span-2">
-                <header class="card__head"><h2 class="card__title">What drives the forecast</h2><span class="muted small">Share of model importance</span></header>
-                <div id="importance" class="bars bars--importance"></div>
-            </article>
+            </section>
+            <section class="block">
+                <header class="block__head"><h2>Error by days ahead</h2><span class="muted small">Average miss, AQI points</span></header>
+                <div class="chart-box"><canvas id="horizonChart" role="img" aria-label="Forecast error by days ahead"></canvas></div>
+            </section>
         </div>
+
+        <section class="block">
+            <header class="block__head"><h2>What the forecast leans on</h2><span class="muted small">Share of model importance</span></header>
+            <div id="importance" class="bars"></div>
+        </section>
     </section>
 
     <!-- ============================== HISTORY -->
     <section class="view" id="view-history" data-view="history" aria-labelledby="hi-title" hidden>
-        <div class="page-head">
+        <header class="page-head">
             <div>
-                <p class="eyebrow">History</p>
-                <h1 id="hi-title">Every daily reading</h1>
-                <p class="muted">Filter, search, sort and export the full monitor record.</p>
+                <h1 id="hi-title">History</h1>
+                <p class="muted">Every daily reading from the county's monitors. Select a row for details.</p>
             </div>
             <div class="page-head__actions">
-                <a class="btn btn--ghost" id="hiExport" href="/api/export/history.csv" download>
-                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export CSV
-                </a>
+                <a class="btn" id="hiExport" href="/api/export/history.csv" download>Download CSV</a>
             </div>
-        </div>
+        </header>
 
-        <form class="filters card" id="historyFilters" novalidate>
+        <form class="filters" id="historyFilters" novalidate>
             <div class="field field--search">
                 <label for="hiSearch">Search</label>
-                <div class="input-icon">
-                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                    <input id="hiSearch" name="q" type="search" placeholder="e.g. july 2024, saturday, ozone" maxlength="50" autocomplete="off">
-                </div>
+                <input id="hiSearch" name="q" type="search" placeholder="e.g. july 2024, saturday, ozone" maxlength="50" autocomplete="off">
             </div>
             <div class="field">
                 <label for="hiPreset">Period</label>
@@ -243,26 +185,27 @@
                 <select id="hiPollutant" name="pollutant"><option value="">All pollutants</option></select>
             </div>
             <div class="field field--actions">
-                <button type="button" class="btn btn--text" id="hiReset">Reset</button>
+                <button type="button" class="textbtn" id="hiReset">Clear filters</button>
             </div>
             <p class="field-error" id="hiError" role="alert" hidden></p>
         </form>
 
-        <div class="stats" id="hiStats"></div>
+        <div class="figures figures--compact" id="hiStats"></div>
 
-        <article class="card">
-            <header class="card__head">
-                <h2 class="card__title">Trend for selection</h2>
-                <div class="toggles" id="hiSeriesToggles" role="group" aria-label="Pollutant sub-indices">
+        <section class="block">
+            <header class="block__head">
+                <h2>Trend for this selection</h2>
+                <div class="toggles" id="hiSeriesToggles" role="group" aria-label="Also show pollutant sub-indices">
+                    <span class="muted small">Also show</span>
                     <label class="toggle"><input type="checkbox" value="pm25"> PM2.5</label>
                     <label class="toggle"><input type="checkbox" value="ozone"> Ozone</label>
                     <label class="toggle"><input type="checkbox" value="pm10"> PM10</label>
                 </div>
             </header>
             <div class="chart-box chart-box--lg"><canvas id="historyChart" role="img" aria-label="AQI trend for selected period"></canvas></div>
-        </article>
+        </section>
 
-        <article class="card">
+        <section class="block">
             <div class="table-wrap">
                 <table class="table table--interactive" id="historyTable">
                     <thead>
@@ -284,150 +227,132 @@
             <footer class="pager" id="hiPager">
                 <span class="muted small" id="hiPageInfo"></span>
                 <div class="pager__controls">
-                    <label class="small muted" for="hiPageSize">Rows</label>
+                    <label class="small muted" for="hiPageSize">Rows per page</label>
                     <select id="hiPageSize" class="select-sm">
                         <option>10</option><option selected>25</option><option>50</option><option>100</option>
                     </select>
-                    <button type="button" class="icon-btn" id="hiPrev" aria-label="Previous page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                    <button type="button" class="textbtn" id="hiPrev">← Previous</button>
                     <span class="small" id="hiPageNum">1 / 1</span>
-                    <button type="button" class="icon-btn" id="hiNext" aria-label="Next page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                    <button type="button" class="textbtn" id="hiNext">Next →</button>
                 </div>
             </footer>
-        </article>
+        </section>
     </section>
 
-    <!-- ============================== INSIGHTS -->
+    <!-- ============================== PATTERNS -->
     <section class="view" id="view-insights" data-view="insights" aria-labelledby="in-title" hidden>
-        <div class="page-head">
+        <header class="page-head">
             <div>
-                <p class="eyebrow">Insights</p>
-                <h1 id="in-title">Patterns since 2021</h1>
-                <p class="muted">When the air is cleanest, when it isn't, and what drives it.</p>
+                <h1 id="in-title">Patterns</h1>
+                <p class="muted">What the record since 2021 says about when the air is clean and when it isn't.</p>
             </div>
-        </div>
+        </header>
 
-        <div class="takeaways" id="takeaways"></div>
+        <ol class="findings" id="takeaways"></ol>
 
-        <div class="grid grid--2">
-            <article class="card span-2">
-                <header class="card__head">
-                    <div>
-                        <h2 class="card__title">Daily calendar</h2>
-                        <p class="muted small">Each square is one day, coloured by AQI category. Select a day for details.</p>
-                    </div>
-                    <div class="segmented" role="group" aria-label="Calendar year" id="calYears"></div>
-                </header>
-                <div class="calendar" id="calendar" role="grid" aria-label="Calendar heatmap"></div>
-                <div class="scale scale--compact" id="calLegend"></div>
-            </article>
+        <section class="block">
+            <header class="block__head">
+                <div>
+                    <h2>Every day, by category</h2>
+                    <p class="muted small">One square per day. Select a day for its readings.</p>
+                </div>
+                <div class="switch-text" role="group" aria-label="Calendar year" id="calYears"></div>
+            </header>
+            <div class="calendar" id="calendar" role="grid" aria-label="Calendar of daily AQI categories"></div>
+            <div class="legend-line" id="calLegend"></div>
+        </section>
 
-            <article class="card">
-                <header class="card__head"><h2 class="card__title">Seasonality</h2><span class="muted small">Average AQI by month</span></header>
+        <div class="columns">
+            <section class="block">
+                <header class="block__head"><h2>By month</h2><span class="muted small">Average AQI, all years</span></header>
                 <div class="chart-box"><canvas id="monthlyChart" role="img" aria-label="Average AQI by month"></canvas></div>
-            </article>
-
-            <article class="card">
-                <header class="card__head"><h2 class="card__title">Days by category</h2><span class="muted small">Per year</span></header>
+            </section>
+            <section class="block">
+                <header class="block__head"><h2>By year</h2><span class="muted small">Days in each category</span></header>
                 <div class="chart-box"><canvas id="yearlyChart" role="img" aria-label="Days in each AQI category per year"></canvas></div>
-            </article>
-
-            <article class="card">
-                <header class="card__head"><h2 class="card__title">Main pollutant</h2><span class="muted small">Days each pollutant set the AQI</span></header>
-                <div class="chart-box"><canvas id="pollutantChart" role="img" aria-label="Main pollutant share per year"></canvas></div>
-            </article>
-
-            <article class="card">
-                <header class="card__head"><h2 class="card__title">Day of week</h2><span class="muted small">Average AQI</span></header>
+            </section>
+            <section class="block">
+                <header class="block__head"><h2>Main pollutant</h2><span class="muted small">Days each one set the AQI</span></header>
+                <div class="chart-box"><canvas id="pollutantChart" role="img" aria-label="Main pollutant per year"></canvas></div>
+            </section>
+            <section class="block">
+                <header class="block__head"><h2>By day of week</h2><span class="muted small">Average AQI</span></header>
                 <div class="chart-box"><canvas id="weekdayChart" role="img" aria-label="Average AQI by day of week"></canvas></div>
-            </article>
+            </section>
         </div>
     </section>
 
     <!-- ============================== ABOUT -->
     <section class="view" id="view-about" data-view="about" aria-labelledby="ab-title" hidden>
+        <header class="page-head"><div><h1 id="ab-title">About</h1></div></header>
         <div class="about">
-            <div class="about__intro">
-                <p class="eyebrow">About</p>
-                <h1 id="ab-title">How this forecast works</h1>
-                <p class="lead">Air Predictor in Miami turns five years of daily EPA monitor readings into an easy-to-read outlook, so residents can plan outdoor time around air quality.</p>
+            <div class="prose">
+                <p class="prose__lead">Ottawa County Air turns the daily readings from two EPA air monitors in the northeast corner of Oklahoma into a forecast that anyone can read: what tomorrow is likely to look like, how sure we are, and what it means for spending time outdoors.</p>
+
+                <h2>Where the numbers come from</h2>
+                <p>Readings come from the US EPA Air Quality System for monitor <strong>40-115-9004</strong> at the Quapaw Shelter and monitor <strong>40-115-9007</strong>, both in Ottawa County. Each day's overall AQI is the highest of the ozone, PM2.5 and PM10 sub-indices. The record runs from 1 January 2021 to <strong id="aboutEnd">the latest download</strong>.</p>
+
+                <h2>How the forecast is made</h2>
+                <p>A random-forest model learns the next day's AQI from the previous 30 days (yesterday's value, rolling averages, recent volatility) and the time of year. Longer forecasts are built one day at a time, each prediction feeding the next.</p>
+                <p>Before every deployment the model is tested on the most recent six months, which it never sees during training, and compared with two simple rules of thumb. Those results are on the <a href="#/forecast">Forecast</a> page. The likely ranges come from the model's actual misses in that test, so they widen the further ahead you look.</p>
+
+                <h2>What it can't do</h2>
+                <ul>
+                    <li>Forecasts start the day after the last reading in the data (<span id="aboutNext">see Today</span>), not from today's date.</li>
+                    <li>It knows nothing about weather, wind or wildfires, so smoke and dust events arrive unannounced.</li>
+                    <li>It is a planning aid, not an official alert. For current conditions use <a href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer">AirNow.gov</a>.</li>
+                </ul>
             </div>
-            <figure class="about__art">
-                <img class="lazy-img" src="{{ asset('img/station.svg') }}" alt="Illustration of an air quality monitoring station with sensor readouts" width="420" height="300" loading="lazy" decoding="async">
+            <figure class="locator">
+                <img src="{{ asset('img/locator.svg') }}" alt="Map of Oklahoma with Ottawa County highlighted in the far northeast corner" width="397" height="181" loading="lazy" decoding="async">
+                <figcaption>Ottawa County sits in the northeast corner of Oklahoma, bordering Kansas and Missouri.</figcaption>
             </figure>
         </div>
-
-        <div class="grid grid--3">
-            <article class="card feature">
-                <span class="feature__icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
-                <h2 class="card__title">The data</h2>
-                <p id="aboutData">Daily overall AQI plus Ozone, PM2.5 and PM10 sub-indices exported from the US EPA Air Quality System for monitors in Ottawa County, Oklahoma (Miami and Quapaw).</p>
-            </article>
-            <article class="card feature">
-                <span class="feature__icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8 8l3 7M16 8l-3 7"/></svg></span>
-                <h2 class="card__title">The model</h2>
-                <p>A random forest learns tomorrow's AQI from the previous 30 days (recent values, rolling averages, volatility) and the time of year. Longer outlooks feed each prediction back in, one day at a time.</p>
-            </article>
-            <article class="card feature">
-                <span class="feature__icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                <h2 class="card__title">Honest uncertainty</h2>
-                <p>Every forecast is scored on the most recent six months it never saw. Ranges come from real past errors at each horizon, and we publish how often they actually held.</p>
-            </article>
-        </div>
-
-        <article class="card">
-            <header class="card__head"><h2 class="card__title">Limitations</h2></header>
-            <ul class="list">
-                <li>The dataset ends on <strong id="aboutEnd">the last recorded day</strong>; forecasts start the day after, not from today's date.</li>
-                <li>Daily AQI is noisy. Smoke events, dust and ozone episodes can produce spikes that no history-only model can anticipate.</li>
-                <li>The model uses AQI history only: no weather, wind or fire data. Treat it as a planning aid, not an official alert. For real-time conditions use <a class="link" href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer">AirNow.gov</a>.</li>
-            </ul>
-        </article>
     </section>
 </main>
 
 <footer class="footer">
     <div class="container footer__inner">
-        <span>Air Predictor in Miami</span>
-        <span class="muted small" id="footerSource">Data: US EPA Air Quality System · AQI categories per EPA AirNow</span>
+        <span><strong>Ottawa County Air</strong></span>
+        <span class="muted small">Source: US EPA Air Quality System. AQI categories and health messages per EPA AirNow.</span>
     </div>
 </footer>
 
-<!-- Day details modal -->
+<!-- Day details -->
 <dialog class="modal" id="dayModal" aria-labelledby="dayModalTitle">
     <div class="modal__panel">
         <header class="modal__head">
             <h2 id="dayModalTitle">Day details</h2>
-            <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            <button type="button" class="textbtn" data-close>Close</button>
         </header>
         <div class="modal__body" id="dayModalBody"></div>
     </div>
 </dialog>
 
-<!-- Settings modal -->
+<!-- Preferences -->
 <dialog class="modal" id="settingsModal" aria-labelledby="settingsTitle">
     <form class="modal__panel" id="settingsForm" method="dialog" novalidate>
         <header class="modal__head">
             <h2 id="settingsTitle">Preferences</h2>
-            <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            <button type="button" class="textbtn" data-close>Close</button>
         </header>
         <div class="modal__body form-stack">
             <fieldset class="field">
-                <legend>Theme</legend>
-                <div class="segmented segmented--full" role="radiogroup">
-                    <label><input type="radio" name="theme" value="system"> System</label>
+                <legend>Appearance</legend>
+                <div class="radios">
+                    <label><input type="radio" name="theme" value="system"> Match my device</label>
                     <label><input type="radio" name="theme" value="light"> Light</label>
                     <label><input type="radio" name="theme" value="dark"> Dark</label>
                 </div>
             </fieldset>
-            <label class="switch">
+            <label class="check">
                 <input type="checkbox" name="sensitive">
-                <span class="switch__track" aria-hidden="true"></span>
-                <span><strong>I'm in a sensitive group</strong><br><span class="muted small">Show guidance for children, older adults and people with heart or lung conditions.</span></span>
+                <span><strong>Show advice for sensitive groups</strong><br><span class="muted small">Children, older adults and people with heart or lung conditions.</span></span>
             </label>
             <div class="field">
-                <label for="setThreshold">Alert me when the forecast reaches AQI</label>
+                <label for="setThreshold">Warn me when the forecast reaches AQI</label>
                 <input id="setThreshold" name="threshold" type="number" min="25" max="300" step="1" inputmode="numeric" required>
-                <p class="hint">Between 25 and 300. EPA's "Unhealthy for Sensitive Groups" starts at 101.</p>
+                <p class="hint">A whole number from 25 to 300. "Unhealthy for sensitive groups" starts at 101.</p>
                 <p class="field-error" data-error-for="threshold" hidden></p>
             </div>
             <div class="field">
@@ -438,8 +363,8 @@
             </div>
         </div>
         <footer class="modal__foot">
-            <button type="button" class="btn btn--text" id="settingsReset">Restore defaults</button>
-            <button type="submit" class="btn btn--primary" value="save">Save preferences</button>
+            <button type="button" class="textbtn" id="settingsReset">Restore defaults</button>
+            <button type="submit" class="btn btn--solid" value="save">Save</button>
         </footer>
     </form>
 </dialog>

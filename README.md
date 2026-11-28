@@ -1,10 +1,10 @@
-# Air Predictor in Miami
+# Ottawa County Air
 
-A forecasting dashboard for daily Air Quality Index (AQI) in **Miami, Oklahoma**. It turns five years of US EPA monitor readings into a 14-day outlook with uncertainty ranges, a searchable history, seasonal insights and plain-language health guidance.
+Daily air quality readings and forecasts for **Miami, Quapaw and Ottawa County, Oklahoma**. It turns every daily US EPA monitor reading since 2021 into a 14-day outlook with uncertainty ranges, a searchable history, seasonal insights and plain-language health guidance.
 
 **Live:** https://airriskprediction.vercel.app
 
-![Air Predictor in Miami](static/img/og-image.png)
+![Ottawa County Air](static/img/og-image.png)
 
 ---
 
@@ -18,7 +18,7 @@ A forecasting dashboard for daily Air Quality Index (AQI) in **Miami, Oklahoma**
   - sortable columns and pagination
   - shareable URLs that keep the current filters
   - a trend chart with optional PM2.5, Ozone and PM10 lines
-- **Insights**: a daily calendar heatmap, monthly seasonality, days in each category per year, the main pollutant mix, and weekday patterns. Key takeaways are computed from the data.
+- **Patterns**: a daily calendar heatmap, monthly seasonality, days in each category per year, the main pollutant mix, and weekday patterns. Key takeaways are computed from the data.
 - **Day details**: click any table row, calendar square or chart point to see sub-indices, a comparison with that month's average, and health guidance.
 - **Preferences**: saved in the browser.
   - light, dark or system theme
@@ -40,7 +40,7 @@ The forecast starts the day after the last observation (1 Jul 2026), not from to
 | --- | --- |
 | Backend | Python 3.12, Flask 3.1 |
 | Data & ML | pandas, NumPy, scikit-learn (`RandomForestRegressor`) |
-| Frontend | Vanilla JS (ES modules), hand-written CSS design system, Chart.js 4 (self-hosted), Inter (self-hosted) |
+| Frontend | Vanilla JS (ES modules), hand-written CSS, Chart.js 4, Source Serif 4 and Public Sans (all self-hosted) |
 | Hosting | Vercel (`@vercel/python`) |
 
 ```

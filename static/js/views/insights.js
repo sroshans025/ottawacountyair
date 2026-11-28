@@ -1,10 +1,10 @@
 import { getJSON } from "../api.js";
-import { alpha, chart, valueAxis } from "../charts.js";
+import { chart, valueAxis } from "../charts.js";
 import { openDay } from "../daymodal.js";
-import { CATEGORIES, MONTHS, MONTHS_LONG, WEEKDAYS, WEEKDAYS_LONG, category, fmtDate, html, num, raw } from "../format.js";
+import { CATEGORIES, MONTHS, MONTHS_LONG, WEEKDAYS, WEEKDAYS_LONG, category, fmtDate, html, num } from "../format.js";
 import { $, errorBlock, segmented } from "../ui.js";
 
-const POLLUTANT_COLORS = { "PM2.5": "#3cc8f2", Ozone: "#a78bfa", PM10: "#f5a524" };
+const POLLUTANT_COLORS = { "PM2.5": "#1d4e89", Ozone: "#2e8b57", PM10: "#b5651d" };
 let loaded = false;
 let yearSeg;
 
@@ -33,19 +33,17 @@ function renderTakeaways(ins) {
     const totalUsg = ins.monthly.reduce((s, m) => s + m.unhealthy_sensitive_days, 0);
     const wk = ins.weekday.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
 
-    const icon = (d) => `<span class="takeaway__icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg></span>`;
     const items = [
-        [icon('<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/><circle cx="12" cy="12" r="4"/>'),
-            `${MONTHS_LONG[worst.month - 1]} is the haziest month`, `Average AQI ${num(worst.mean, 1)}, vs ${num(best.mean, 1)} in ${MONTHS_LONG[best.month - 1]}, the cleanest.`],
-        [icon('<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-6"/>'),
-            delta == null ? "Stable year to year" : `${delta > 0 ? "Up" : "Down"} ${num(Math.abs(delta), 1)} points since ${first.year}`,
-            delta == null ? "" : `Annual average went from ${num(first.mean, 1)} in ${first.year} to ${num(last.mean, 1)} in ${last.year}.`],
-        [icon('<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>'),
-            `${totalUsg} days above AQI 100`, `${MONTHS_LONG[usgMonth.month - 1]} had the most (${usgMonth.unhealthy_sensitive_days}), across all years.`],
-        [icon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'),
-            `${WEEKDAYS_LONG[wk[0].i]}s are cleanest`, `Average ${num(wk[0].v, 1)} vs ${num(wk[wk.length - 1].v, 1)} on ${WEEKDAYS_LONG[wk[wk.length - 1].i]}s, a small weekly cycle.`],
+        [`${MONTHS_LONG[worst.month - 1]} has the worst air on average.`,
+            `Its average AQI is ${num(worst.mean, 0)}. ${MONTHS_LONG[best.month - 1]} is the cleanest month at ${num(best.mean, 0)}.`],
+        [delta == null ? "Annual averages have held steady." : `The yearly average is ${delta > 0 ? "up" : "down"} ${num(Math.abs(delta), 0)} points since ${first.year}.`,
+            delta == null ? "" : `It went from ${num(first.mean, 0)} in ${first.year} to ${num(last.mean, 0)} in ${last.year}, the last complete year.`],
+        [`${totalUsg} days have gone above 100 since 2021.`,
+            `That is the point where sensitive groups should cut back outdoors. ${MONTHS_LONG[usgMonth.month - 1]} has had the most of them (${usgMonth.unhealthy_sensitive_days}).`],
+        [`The day of the week barely matters.`,
+            `${WEEKDAYS_LONG[wk[0].i]}s average ${num(wk[0].v, 0)} and ${WEEKDAYS_LONG[wk[wk.length - 1].i]}s ${num(wk[wk.length - 1].v, 0)}, the cleanest and worst.`],
     ];
-    $("#takeaways").innerHTML = items.map(([ic, title, text]) => html`<div class="takeaway">${raw(ic)}<div><strong>${title}</strong><p>${text}</p></div></div>`).join("");
+    $("#takeaways").innerHTML = items.map(([title, text]) => html`<li><div><strong>${title}</strong><p>${text}</p></div></li>`).join("");
 }
 
 function renderCharts(ins) {
@@ -53,7 +51,7 @@ function renderCharts(ins) {
         type: "bar",
         data: {
             labels: ins.monthly.map((m) => MONTHS[m.month - 1]),
-            datasets: [{ data: ins.monthly.map((m) => m.mean), backgroundColor: ins.monthly.map((m) => alpha(category(m.mean).color, 0.75)), borderRadius: 6, maxBarThickness: 34 }],
+            datasets: [{ data: ins.monthly.map((m) => m.mean), backgroundColor: ins.monthly.map((m) => category(m.mean).color), borderRadius: 0, maxBarThickness: 30 }],
         },
         options: {
             scales: { x: { grid: { display: false } }, y: valueAxis(p) },
@@ -68,7 +66,7 @@ function renderCharts(ins) {
         type: "bar",
         data: {
             labels: ins.yearly.map((y) => (y.days < 360 ? `${y.year}*` : String(y.year))),
-            datasets: CATEGORIES.map((c) => ({ label: c.label, data: ins.yearly.map((y) => y.categories[c.key]), backgroundColor: c.color, borderRadius: 3, maxBarThickness: 46 }))
+            datasets: CATEGORIES.map((c) => ({ label: c.label, data: ins.yearly.map((y) => y.categories[c.key]), backgroundColor: c.color, borderRadius: 0, maxBarThickness: 40 }))
                 .filter((ds) => ds.data.some((v) => v > 0)),
         },
         options: {
@@ -85,7 +83,7 @@ function renderCharts(ins) {
         type: "bar",
         data: {
             labels: ins.yearly.map((y) => String(y.year)),
-            datasets: pollutants.map((name) => ({ label: name, data: ins.yearly.map((y) => y.pollutants[name]), backgroundColor: POLLUTANT_COLORS[name] || p.faint, borderRadius: 3, maxBarThickness: 46 })),
+            datasets: pollutants.map((name) => ({ label: name, data: ins.yearly.map((y) => y.pollutants[name]), backgroundColor: POLLUTANT_COLORS[name] || p.faint, borderRadius: 0, maxBarThickness: 40 })),
         },
         options: {
             indexAxis: "y",
@@ -96,7 +94,7 @@ function renderCharts(ins) {
 
     chart("weekdayChart", (p) => ({
         type: "bar",
-        data: { labels: WEEKDAYS, datasets: [{ data: ins.weekday, backgroundColor: alpha(p.cyan, 0.55), hoverBackgroundColor: p.cyan, borderRadius: 6, maxBarThickness: 34 }] },
+        data: { labels: WEEKDAYS, datasets: [{ data: ins.weekday, backgroundColor: p.ink, hoverBackgroundColor: p.fc, borderRadius: 0, maxBarThickness: 30 }] },
         options: {
             scales: { x: { grid: { display: false } }, y: valueAxis(p, { beginAtZero: false, suggestedMin: Math.floor(Math.min(...ins.weekday) - 4) }) },
             plugins: { tooltip: { callbacks: { label: (ctx) => ` Average AQI ${ctx.raw}` } } },

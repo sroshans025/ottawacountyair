@@ -2,7 +2,7 @@
 
 import { getJSON } from "./api.js";
 import { rebuildAll } from "./charts.js";
-import { fmtDate, setCategoryMeta } from "./format.js";
+import { fmtDate, isoDate, parseDate, setCategoryMeta } from "./format.js";
 import { applyTheme, getSettings, onSettingsChange, resetSettings, resolvedTheme, updateSettings } from "./store.js";
 import { $, $$, guardImages, setupDialog, toast } from "./ui.js";
 import * as overview from "./views/overview.js";
@@ -11,13 +11,13 @@ import * as historyView from "./views/history.js";
 import * as insights from "./views/insights.js";
 
 const VIEWS = {
-    overview: { mod: overview, title: "Overview" },
+    overview: { mod: overview, title: "Today" },
     forecast: { mod: forecast, title: "Forecast" },
     history: { mod: historyView, title: "History" },
-    insights: { mod: insights, title: "Insights" },
+    insights: { mod: insights, title: "Patterns" },
     about: { mod: null, title: "About" },
 };
-const BASE_TITLE = "Air Predictor in Miami";
+const BASE_TITLE = "Ottawa County Air";
 
 let meta = null;
 let metaPromise = null;
@@ -26,17 +26,16 @@ function loadMeta() {
     metaPromise ||= getJSON("meta").then((m) => {
         meta = m;
         setCategoryMeta(m.categories);
-        const pill = $("#dataStatus");
-        pill.classList.add("is-ok");
-        pill.querySelector(".status-pill__text").textContent = `Data through ${fmtDate(m.data_range.end)}`;
+        $("#dataStatus").textContent =
+            `US EPA monitor data · ${m.data_range.days.toLocaleString("en-US")} daily readings, ${fmtDate(m.data_range.start)} to ${fmtDate(m.data_range.end)}`;
         $("#aboutEnd").textContent = fmtDate(m.data_range.end);
-        $("#heroLocation").textContent = `${m.location.city}, Oklahoma · ${m.data_range.days.toLocaleString("en-US")} daily readings since ${m.data_range.start.slice(0, 4)}`;
+        const next = parseDate(m.data_range.end);
+        next.setDate(next.getDate() + 1);
+        $("#aboutNext").textContent = fmtDate(isoDate(next));
         return m;
     }).catch((err) => {
         metaPromise = null;
-        const pill = $("#dataStatus");
-        pill.classList.add("is-error");
-        pill.querySelector(".status-pill__text").textContent = "Data unavailable";
+        $("#dataStatus").textContent = "Data is unavailable right now";
         throw err;
     });
     return metaPromise;
@@ -53,8 +52,8 @@ function parseHash() {
 async function route() {
     const { name, params } = parseHash();
     $$(".view").forEach((v) => { v.hidden = v.dataset.view !== name; });
-    $$(".tab").forEach((t) => (t.dataset.route === name ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
-    document.title = name === "overview" ? `${BASE_TITLE} · Daily AQI forecast & history` : `${VIEWS[name].title} · ${BASE_TITLE}`;
+    $$(".nav a").forEach((t) => (t.dataset.route === name ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
+    document.title = name === "overview" ? `${BASE_TITLE} · Daily air quality forecast for Miami, Okla.` : `${VIEWS[name].title} · ${BASE_TITLE}`;
     const view = VIEWS[name].mod;
     if (!view) return;
     try {
@@ -81,9 +80,8 @@ window.addEventListener("hashchange", () => {
 $("#themeToggle").addEventListener("click", () => {
     const next = resolvedTheme() === "dark" ? "light" : "dark";
     updateSettings({ theme: next });
-    toast(`Switched to ${next} theme`, "info", { timeout: 1800 });
 });
-window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (getSettings().theme === "system") { applyTheme(); rebuildAll(); }
 });
 onSettingsChange((s, prev) => {
@@ -133,7 +131,7 @@ form.addEventListener("submit", (e) => {
         horizon: Number(form.elements.horizon.value),
     });
     settingsDialog.close();
-    toast("Preferences saved", "success");
+    toast("Preferences saved", "success", { timeout: 2500 });
 });
 $("#settingsReset").addEventListener("click", () => {
     resetSettings();

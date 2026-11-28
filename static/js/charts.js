@@ -8,9 +8,9 @@ export function palette() {
     const s = getComputedStyle(document.documentElement);
     const v = (name) => s.getPropertyValue(name).trim();
     return {
-        text: v("--text"), muted: v("--muted"), faint: v("--faint"), border: v("--border"),
-        surface: v("--surface"), cyan: v("--cyan"), accent: v("--accent"),
-        grid: document.documentElement.dataset.theme === "light" ? "rgba(20,24,50,.06)" : "rgba(255,255,255,.05)",
+        text: v("--ink"), ink: v("--ink"), muted: v("--muted"), rule: v("--rule"),
+        surface: v("--paper"), obs: v("--line-obs"), fc: v("--line-fc"), band: v("--band"),
+        grid: v("--rule"),
     };
 }
 
@@ -24,14 +24,18 @@ function applyDefaults() {
     const p = palette();
     const C = window.Chart;
     C.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    C.defaults.font.size = 12;
+    C.defaults.font.size = 12.5;
     C.defaults.color = p.muted;
     C.defaults.borderColor = p.grid;
     C.defaults.maintainAspectRatio = false;
-    C.defaults.animation.duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 600;
+    C.defaults.animation.duration = 0; // static, print-like charts
+    C.defaults.transitions.active.animation.duration = 0;
+    C.defaults.plugins.legend.labels.pointStyle = "rect";
     Object.assign(C.defaults.plugins.tooltip, {
-        backgroundColor: p.surface, titleColor: p.text, bodyColor: p.text, borderColor: p.border,
-        borderWidth: 1, padding: 12, cornerRadius: 10, boxPadding: 4, usePointStyle: true,
+        backgroundColor: p.surface, titleColor: p.text, bodyColor: p.text, borderColor: p.ink,
+        borderWidth: 1, padding: 10, cornerRadius: 0, boxPadding: 4, usePointStyle: true,
+        boxWidth: 8, boxHeight: 8,
+        titleFont: { weight: "700" },
     });
     C.defaults.plugins.legend.display = false;
 }
@@ -72,7 +76,7 @@ export function dateAxis(dates, { maxTicks = 8 } = {}) {
 export function valueAxis(p, extra = {}) {
     return {
         beginAtZero: true,
-        grid: { color: p.grid, drawTicks: false },
+        grid: { color: p.grid, drawTicks: false, lineWidth: 0.8 },
         border: { display: false },
         ticks: { padding: 8, precision: 0 },
         ...extra,

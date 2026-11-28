@@ -18,12 +18,11 @@ export function toast(message, type = "info", { timeout = 4200 } = {}) {
     const el = document.createElement("div");
     el.className = `toast toast--${type}`;
     el.setAttribute("role", type === "error" ? "alert" : "status");
-    el.innerHTML = html`<span class="toast__dot"></span><div>${message}</div>`;
+    el.textContent = message;
     root.appendChild(el);
     const remove = () => {
         el.classList.add("is-leaving");
-        el.addEventListener("animationend", () => el.remove(), { once: true });
-        setTimeout(() => el.remove(), 400);
+        setTimeout(() => el.remove(), 250);
     };
     setTimeout(remove, timeout);
     el.addEventListener("click", remove);
@@ -110,18 +109,14 @@ export function animateNumber(el, to, { digits = 0, duration = 900 } = {}) {
 }
 
 /* ---------------------------------------------------------------- states */
-export function stateHTML(kind, { title, message, retry = false } = {}) {
-    const img = kind === "error" ? "error.svg" : "empty.svg";
-    return html`
-        <img src="/static/img/${img}" alt="" width="180" height="130" loading="lazy">
-        <h3>${title}</h3>
-        <p>${message}</p>
-        ${retry ? { __raw: true, value: '<button type="button" class="btn btn--ghost" data-retry>Try again</button>' } : ""}`;
+export function stateHTML({ title, message, retry = false } = {}) {
+    return html`<h3>${title}</h3><p>${message}</p>`
+        + (retry ? '<button type="button" class="btn" data-retry>Try again</button>' : "");
 }
 
 export function errorBlock(container, err, onRetry) {
-    container.innerHTML = `<div class="state">${stateHTML("error", {
-        title: "We couldn't load this",
+    container.innerHTML = `<div class="state">${stateHTML({
+        title: "This part of the page didn't load",
         message: err?.message || "Something went wrong.",
         retry: Boolean(onRetry),
     })}</div>`;

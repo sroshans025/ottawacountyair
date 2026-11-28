@@ -1,6 +1,13 @@
 /* User preferences persisted in localStorage, with change notifications. */
 
-const KEY = "airPredictor.settings";
+const KEY = "ottawaCountyAir.settings";
+const LEGACY_KEY = "airPredictor.settings";
+try {
+    if (!localStorage.getItem(KEY) && localStorage.getItem(LEGACY_KEY)) {
+        localStorage.setItem(KEY, localStorage.getItem(LEGACY_KEY));
+    }
+    localStorage.removeItem(LEGACY_KEY);
+} catch { /* storage unavailable */ }
 
 export const DEFAULTS = Object.freeze({
     theme: "system",      // system | light | dark
@@ -45,11 +52,11 @@ export function onSettingsChange(fn) { listeners.add(fn); return () => listeners
 
 export function resolvedTheme(theme = state.theme) {
     if (theme !== "system") return theme;
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export function applyTheme() {
     document.documentElement.setAttribute("data-theme", resolvedTheme());
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", resolvedTheme() === "light" ? "#f5f6fb" : "#0b0d17");
+    if (meta) meta.setAttribute("content", resolvedTheme() === "light" ? "#f6f3ec" : "#171612");
 }
