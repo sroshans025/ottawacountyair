@@ -1,83 +1,92 @@
-from flask import Flask, render_template, jsonify
-import pandas as pd
-import numpy as np
-from sklearn.ensemble import RandomForestRegressor
+"""Flask entry point (also used by Vercel's Python runtime, which imports `app`)."""
+
+from __future__ import annotations
+
+import hashlib
+import logging
 import os
 
-app = Flask(__name__)
+from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
 
-# Train model globally so it only happens once per cold start
-def prepare_forecast():
-    base = os.path.dirname(__file__)
-    csv_path = os.path.join(base, 'miami5yrs.csv')
-    df = pd.read_csv(csv_path)
-    
-    # Process dates
-    df['Date'] = pd.to_datetime(df['Date'], format='%d/%m/%Y', errors='coerce')
-    df = df.dropna(subset=['Date'])
-    df = df.sort_values('Date')
-    
-    # Extract AQI
-    aqi_values = df['Overall AQI Value'].values
-    
-    # We will use last 7 days to predict the next day
-    WINDOW = 7
-    X = []
-    y = []
-    for i in range(len(aqi_values) - WINDOW):
-        X.append(aqi_values[i:i+WINDOW])
-        y.append(aqi_values[i+WINDOW])
-        
-    X = np.array(X)
-    y = np.array(y)
-    
-    model = RandomForestRegressor(n_estimators=50, random_state=42)
-    model.fit(X, y)
-    
-    # Predict next 7 days
-    last_window = list(aqi_values[-WINDOW:])
-    predictions = []
-    
-    for _ in range(7):
-        pred = model.predict([last_window])[0]
-        predictions.append(pred)
-        last_window.append(pred)
-        last_window.pop(0)
-        
-    last_30_dates = df['Date'].dt.strftime('%b %d').tolist()[-30:]
-    last_30_aqi = aqi_values[-30:].tolist()
-    
-    # Future dates
-    last_date = df['Date'].iloc[-1]
-    future_dates = [(last_date + pd.Timedelta(days=i)).strftime('%b %d') for i in range(1, 8)]
-    
-    return {
-        "historical": {
-            "dates": last_30_dates,
-            "aqi": last_30_aqi
-        },
-        "forecast": {
-            "dates": future_dates,
-            "aqi": [round(p, 1) for p in predictions]
-        }
-    }
+from airrisk.api import bp as api_bp
 
-# Cache the result to save time across requests
-forecast_data = None
+CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+])
 
-@app.route('/')
-def home():
-    return render_template('index.html')
 
-@app.route('/api/forecast')
-def get_forecast():
-    global forecast_data
-    if forecast_data is None:
-        try:
-            forecast_data = prepare_forecast()
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
-    return jsonify(forecast_data)
+def create_app() -> Flask:
+    logging.basicConfig(
+        level=os.environ.get("LOG_LEVEL", "INFO"),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    app = Flask(__name__)
+    app.config.update(
+        JSON_SORT_KEYS=False,
+        SEND_FILE_MAX_AGE_DEFAULT=60 * 60 * 24 * 7,
+    )
+    app.json.sort_keys = False
+    app.register_blueprint(api_bp)
 
-if __name__ == '__main__':
-    app.run(debug=True)
+    asset_versions: dict[str, str] = {}
+
+    @app.template_global()
+    def asset(filename: str) -> str:
+        """Static URL with a content hash so long cache lifetimes stay safe across deploys."""
+        if filename not in asset_versions:
+            path = os.path.join(app.static_folder, filename)
+            try:
+                with open(path, "rb") as fh:
+                    asset_versions[filename] = hashlib.sha1(fh.read()).hexdigest()[:10]
+            except OSError:
+                asset_versions[filename] = "0"
+        return f"/static/{filename}?v={asset_versions[filename]}"
+
+    @app.get("/")
+    def home():
+        return render_template("index.html")
+
+    @app.after_request
+    def headers(resp):
+        resp.headers.setdefault("Content-Security-Policy", CSP)
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if request.path.startswith("/api/") and resp.status_code == 200:
+            # Data only changes on redeploy; let the CDN cache it.
+            resp.headers["Cache-Control"] = "public, max-age=300, s-maxage=3600"
+        return resp
+
+    @app.errorhandler(HTTPException)
+    def http_error(err: HTTPException):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": {"code": err.name.lower().replace(" ", "_"), "message": err.description}}), err.code
+        if err.code == 404:
+            return render_template("404.html"), 404
+        return err
+
+    @app.errorhandler(Exception)
+    def unhandled(err: Exception):
+        app.logger.exception("Unhandled error on %s", request.path)
+        if request.path.startswith("/api/"):
+            return jsonify({"error": {"code": "internal_error", "message": "Something went wrong on our side. Please try again."}}), 500
+        return render_template("404.html", server_error=True), 500
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=int(os.environ.get("PORT", 5000)))

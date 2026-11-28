@@ -1,0 +1,8 @@
+# Keep the serverless bundle small: research artefacts and tests aren't needed at runtime.
+.venv
+.venv312
+tests
+airquality.ipynb
+extracted.py
+extracted_code.py
+requirements-dev.txt
