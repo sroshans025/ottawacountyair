@@ -12,7 +12,7 @@ A forecasting dashboard for daily Air Quality Index (AQI) in **Miami, Oklahoma**
 
 - **Next-day and 14-day forecast**: a random-forest model predicts each day's AQI. Every forecast day shows an 80% likely range taken from real backtest errors at that horizon.
 - **Model accuracy**: the model is scored on the most recent 180 days it never saw and compared against simple baselines ("same as yesterday", "last-7-day average"). The dashboard also reports how often the ranges actually held.
-- **History explorer**: all 1,825 daily readings, with
+- **History explorer**: all 2,006 daily readings, with
   - free-text search (e.g. `july 2024`, `saturday`, `ozone`)
   - period presets, a custom date range, and category and pollutant filters
   - sortable columns and pagination
@@ -30,9 +30,9 @@ A forecasting dashboard for daily Air Quality Index (AQI) in **Miami, Oklahoma**
 
 ## About the data
 
-`miami5yrs.csv` is a daily AQI export from the US EPA Air Quality System for monitors in Ottawa County, Oklahoma: site `40-115-9004` (Quapaw Shelter) and site `40-115-9007`. It covers **1 Jan 2021 – 31 Dec 2025**, one row per day (one day missing). Dates are stored as `MM/DD/YYYY`.
+`miami5yrs.csv` is a daily AQI export from the US EPA Air Quality System for monitors in Ottawa County, Oklahoma: site `40-115-9004` (Quapaw Shelter) and site `40-115-9007`. It covers **1 Jan 2021 – 30 Jun 2026**, one row per day (one day missing). Dates are stored as `MM/DD/YYYY`.
 
-The forecast starts the day after the last observation (1 Jan 2026), not from today's date. To extend it, download the CSV from EPA's [Air Quality Index Daily Values Report](https://www.epa.gov/outdoor-air-quality-data/air-quality-index-daily-values-report) (Ottawa County, OK), append rows newer than the last date to `miami5yrs.csv` and push.
+The forecast starts the day after the last observation (1 Jul 2026), not from today's date. To extend it, download the CSV from EPA's [Air Quality Index Daily Values Report](https://www.epa.gov/outdoor-air-quality-data/air-quality-index-daily-values-report) (Ottawa County, OK), append rows newer than the last date to `miami5yrs.csv` and push.
 
 ## Tech stack
 

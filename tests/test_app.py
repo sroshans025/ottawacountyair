@@ -162,7 +162,9 @@ def test_history_filters(client):
     body = client.get("/api/history?start=2024-07-01&end=2024-07-31").get_json()
     assert body["total"] == 31
     body = client.get("/api/history?category=usg,unhealthy").get_json()
-    assert body["total"] == 36 and all(r["category"] in ("usg", "unhealthy") for r in body["items"])
+    aqi = RAW["Overall AQI Value"].astype(int)
+    assert body["total"] == int(aqi.between(101, 200).sum())
+    assert all(r["category"] in ("usg", "unhealthy") for r in body["items"])
     body = client.get("/api/history?pollutant=PM10&min_aqi=100").get_json()
     assert all(r["pollutant"] == "PM10" and r["aqi"] >= 100 for r in body["items"])
 
